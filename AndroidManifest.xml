@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HoloMe Companion: the /companion page (Mariam, Rashid, Dr. Alan, Helen) full screen, with
+     follow mode. Built from Avatar Kiosk 1.4, which stays camera-free for the live Fred demo;
+     this app is the one that may use the camera (How I feel, Take a photo). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="asia.byond.companion"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- The page's check-in and photo. The launcher also tracks faces with camera 1; the app
+         pauses its follow bounces while the page has the camera and restarts follow after. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Only to log whether the base (a Bluetooth speaker) is connected. With target SDK 30
+         this is the old install-time permission, so no prompt. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <!-- Self-update from the GitHub releases (Updater.java). From Android 12 the second one lets
+         the app update itself without a tap; older Android, or a refusal, shows the Update prompt. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+
+    <!-- The invisible helper app that restarts follow mode (kiosk-helper/, Avatar Kiosk Helper). -->
+    <queries>
+        <package android:name="com.avatarkiosk.helper" />
+    </queries>
+
+    <application
+        android:label="HoloMe Companion 1.0"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="true">
+        <!-- configChanges: turning the tablet must not reload the page (and restart the avatar). -->
+        <activity
+            android:name="asia.byond.companion.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- Reopens the app after an update replaced it. -->
+        <receiver android:name="asia.byond.companion.UpdatedReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

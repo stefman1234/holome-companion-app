@@ -1,0 +1,6 @@
+build/
+public/
+# The signing key: never commit it. GitHub Actions gets it from the KEYSTORE_B64 secret.
+*.keystore
+*.jks
+.DS_Store
