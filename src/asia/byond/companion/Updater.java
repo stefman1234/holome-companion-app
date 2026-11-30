@@ -22,7 +22,7 @@ import java.util.function.IntConsumer;
 /**
  * Self-update from the app's GitHub releases. Every push to the repository's main branch builds
  * a signed APK and publishes it with a version.json (versionCode, versionName, apk URL, SHA-256).
- * The app reads it at start and every few hours, downloads a newer APK, checks its SHA-256, and,
+ * The app reads it every minute, downloads a newer APK, checks its SHA-256, and,
  * once nobody is mid-conversation, asks to install it. Android always shows its own "Update"
  * prompt: an ordinary app can't install silently.
  */
@@ -58,6 +58,7 @@ final class Updater {
     final MainActivity app;
     final Listener listener;
     volatile boolean checking;
+    String lastLine;   // checks run every minute: a line the same as the last one isn't logged again
 
     Updater(MainActivity app, Listener listener) {
         this.app = app;
@@ -75,33 +76,39 @@ final class Updater {
                 int current = app.versionCode();
                 if (code <= current) {
                     if (byHand) listener.onNothingNew("HoloMe Companion " + app.versionName() + " is the latest version.");
-                    else listener.log("update: none (installed " + current + ", latest " + code + ")");
+                    else logOnce("update: none (installed " + current + ", latest " + code + ")");
                     return;
                 }
                 File apk = new File(app.getCacheDir(), "update-" + code + ".apk");
                 String want = manifest.getString("sha256").toLowerCase(Locale.US);
                 if (!apk.exists() || !want.equals(sha256(apk))) {
-                    listener.log("update: downloading " + name + " (" + code + ")");
+                    logOnce("update: downloading " + name + " (" + code + ")");
                     download(manifest.getString("apk"), apk);
                     String got = sha256(apk);
                     if (!want.equals(got)) {
                         apk.delete();
-                        listener.log("update: " + name + " failed its checksum, not installing it");
+                        logOnce("update: " + name + " failed its checksum, not installing it");
                         return;
                     }
                 }
                 for (File old : app.getCacheDir().listFiles()) {
                     if (old.getName().startsWith("update-") && !old.equals(apk)) old.delete();
                 }
-                listener.log("update: " + name + " is downloaded and checked");
+                logOnce("update: " + name + " is downloaded and checked");
                 listener.onReady(new Ready(apk, code, name));
             } catch (Exception e) {
-                listener.log("update check failed: " + e);
+                logOnce("update check failed: " + e);
                 if (byHand) listener.onNothingNew("Couldn't check for updates: " + e.getMessage());
             } finally {
                 checking = false;
             }
         }).start();
+    }
+
+    void logOnce(String line) {
+        if (line.equals(lastLine)) return;
+        lastLine = line;
+        listener.log(line);
     }
 
     /**

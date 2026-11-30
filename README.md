@@ -17,7 +17,7 @@ Every push to `main` runs [.github/workflows/release.yml](.github/workflows/rele
 builds a signed APK and publishes it as the latest release with a `version.json`
 (version, download link, SHA-256). The app reads
 `https://github.com/stefman1234/holome-companion-app/releases/latest/download/version.json`
-30 seconds after it starts and then every 15 minutes. When there is a newer build it downloads
+30 seconds after it starts and then every minute. When there is a newer build it downloads
 it, checks the SHA-256, and installs it once the page is back on its attract screen (or nobody
 has touched it for 5 minutes, outside a conversation).
 

@@ -1,5 +1,5 @@
 # Every push to main builds a signed HoloMe Companion APK and publishes it as the latest GitHub
-# release, with version.json beside it. The app on the tablet checks that file every 15 minutes
+# release, with version.json beside it. The app on the tablet checks that file every minute
 # (Updater.java) and installs a newer build once nobody is using it.
 name: Build and release
 

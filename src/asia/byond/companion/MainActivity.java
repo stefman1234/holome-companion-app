@@ -129,7 +129,7 @@ public class MainActivity extends Activity {
     static final String PREF_LAST_VERSION = "lastVersionCode";
     // Self-update from GitHub releases (Updater.java).
     static final long UPDATE_FIRST_CHECK_MS = 30_000;
-    static final long UPDATE_EVERY_MS = 15 * 60_000;
+    static final long UPDATE_EVERY_MS = 60_000;          // every minute (user, 30 Nov 2026)
     static final long UPDATE_IDLE_POLL_MS = 60_000;
     static final long UPDATE_QUIET_MS = 5 * 60_000;      // no touch this long counts as idle
     static final long UPDATE_DECLINED_MS = 2 * 3600_000; // after Cancel, ask again this much later
@@ -863,9 +863,10 @@ public class MainActivity extends Activity {
             @Override
             public void onReady(Updater.Ready ready) {
                 main.post(() -> {
+                    boolean fresh = updateReady == null || updateReady.versionCode != ready.versionCode;
                     updateReady = ready;
                     if (SystemClock.elapsedRealtime() - updateDeclinedAt < UPDATE_DECLINED_MS) {
-                        addLog("update: " + ready.versionName + " is ready; Cancel was tapped recently, so waiting (menu → Install update)");
+                        if (fresh) addLog("update: " + ready.versionName + " is ready; Cancel was tapped recently, so waiting (menu → Install update)");
                         return;
                     }
                     installWhenIdle();
